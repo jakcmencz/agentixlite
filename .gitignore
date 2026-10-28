@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Go
+*.test
+*.out
+coverage.*
+go.work
+go.work.sum
+vendor/
+
+# Agentix runtime state
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+reports/*.json
+run/
+data/
+
+# Environment / editors / OS
+.env
+.env.*
+.idea/
+.vscode/
+*.swp
+.DS_Store

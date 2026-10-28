@@ -1,0 +1,12 @@
+[Unit]
+Description=Agentix nftables table
+Before=agentix.service
+After=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/agentix/tools/nft-preflight.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

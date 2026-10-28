@@ -1,0 +1,107 @@
+Agentix Lite Sentinel v0.8.0
+Test report
+Release date: 2026-10-03
+
+SCOPE
+-----
+v0.8.0 is a hybrid modernization release. The existing Python security core remains authoritative. A new Go 1.23 MCP gateway adds a read-only agent-facing interface.
+
+The release does NOT claim a Rust rewrite, production eBPF/XDP enforcement, Landlock isolation of arbitrary AI agents, or deterministic nanosecond latency.
+
+PYTHON CORE
+-----------
+pytest: 99/99 PASS
+compileall: PASS
+setup.sh bash syntax: PASS
+Python wheel build: PASS
+isolated wheel install/import: PASS
+clean ZIP extraction test: PASS
+
+Reference benchmark in this environment:
+100000 pattern events
+elapsed: 7.857 s
+events/s: 12727.4
+process max RSS: 130.5 MB
+db after checkpoint: 12,828,672 bytes
+actors after: 100000
+
+This benchmark is environment-specific and is not a production capacity claim.
+
+GO MCP GATEWAY
+--------------
+Go version used by build: 1.23.x
+Dependencies: standard library only
+
+Tests:
+go test ./...: PASS
+go test -race ./...: PASS
+go vet ./...: PASS
+
+MCP benchmark:
+BenchmarkDispatchShadowSummary
+~13.2 us/op
+~4686 B/op
+65 allocs/op
+
+This benchmark includes reading the runtime status file and JSON decoding. It is not a network latency benchmark and not a production p99 claim.
+
+Binary:
+bin/agentix-mcp-linux-amd64
+ELF x86-64, statically linked, stripped
+SHA256:
+10c18c1ef1ca010ed5e5fb288283bb09034c0a8a8fd4e0024fc0ae65b5e84247
+
+MCP SMOKE TESTS
+---------------
+STDIO server/discover: PASS
+STDIO tools/list: PASS
+HTTP /health: PASS
+HTTP server/discover: PASS
+HTTP missing modern protocol headers: correctly rejected with HTTP 400
+Read-only shadow_summary tool: PASS
+
+EXPOSED MCP TOOLS
+-----------------
+agentix_status
+agentix_health
+agentix_shadow_summary
+
+No MCP tool can change firewall state, reputation, files, configuration, execute shell commands, or access raw event payloads.
+
+SECURITY BOUNDARY
+-----------------
+MCP is loopback-only in the supplied systemd service.
+Remote exposure requires an authenticated/authorized reverse proxy.
+The gateway reads only the daemon runtime status file.
+No source code, secrets, raw request bodies, or per-IP actor records are exported.
+
+KERNEL FEATURES
+---------------
+No production eBPF LSM/XDP program is loaded by this release.
+No automatic Landlock policy is applied to arbitrary AI agents.
+No automatic seccomp policy is applied to arbitrary AI agents.
+The reason is deliberate: these mechanisms have kernel/version/policy boundaries and require real-host validation.
+
+SYSTEMD
+-------
+Selected agentix.service and agentix-mcp.service verification: PASS when expected executable paths are present.
+Clean extracted release: 99/99 Python tests + Go test/race/vet PASS.
+Full host deployment was not executed because the sandbox does not provide the real Docker daemon, nftables runtime, or systemd PID 1 environment.
+
+REAL-HOST REQUIREMENT
+---------------------
+Before enabling enforcement or exposing MCP remotely, run v0.8.0 on a dedicated Debian/Ubuntu VPS in Shadow Mode and collect at least:
+- RSS and CPU over 24h and 7d
+- restart count and watchdog events
+- ingress drops by reason
+- storage/WAL pressure
+- candidate bans
+- firewall queue and completion behavior
+- event-to-decision latency
+- Honey API and TCP honeypot observations
+- false-positive review
+
+FINAL STATUS
+------------
+v0.8.0 is a deployable additive agent-facing release for real-host Shadow Mode.
+It is not a universal production enforcement release and should not be described as one until real-host measurements and adversarial deployment tests are complete.

@@ -1,0 +1,94 @@
+[agent]
+socket_path = "/run/agentix/honey/events.sock"
+runtime_status_path = "/run/agentix/status.json"
+honey_critical_socket_path = "/run/agentix/honey/critical.sock"
+host_critical_socket_path = "/run/agentix/host/critical.sock"
+db_path = "/var/lib/agentix/agentix.db"
+fingerprint_key_path = "/var/lib/agentix/fingerprint.key"
+report_dir = "/var/lib/agentix/reports"
+rolling_buffer_seconds = 600
+rolling_buffer_max_events = 1000
+max_ip_states = 10000
+max_persistent_actors = 100000
+max_ghosts = 100000
+max_db_bytes = 104857600
+
+[reputation]
+observe_below = 40
+rate_limit_at = 40
+ban_at = 80
+honeypot_ban_at = 100
+temporary_ban_seconds = 3600
+max_active_bans = 1000
+enforcement_enabled = false
+decay_points_per_day = 10.0
+# v0.7.1: optional continuous reputation decay.
+# Keep linear for backwards-compatible Shadow Mode; use half_life for exponential decay.
+decay_mode = "linear"
+half_life_seconds = 86400.0
+
+[sensors]
+ssh_enabled = true
+load_enabled = true
+load_sample_seconds = 15
+
+[safety]
+allowlist_ips = ["127.0.0.1", "::1"]
+allowlist_cidrs = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fc00::/7"]
+refuse_reserved_addresses = true
+
+[thresholds]
+ssh_failures_per_minute = 5
+ssh_state_max_ips = 10000
+ssh_emit_cooldown_seconds = 60
+scan_paths_in_window = 20
+scan_window_seconds = 5
+subnet_distinct_ips = 10
+subnet_window_seconds = 600
+
+[honeypot]
+port = 22222
+cooldown_seconds = 60
+max_ips = 10000
+
+[transport]
+normal_queue_max_events = 2048
+honey_critical_queue_max_events = 256
+host_critical_queue_max_events = 256
+normal_per_ip_rate = 32
+honey_critical_per_ip_rate = 12
+host_critical_per_ip_rate = 8
+per_ip_queued_cap = 32
+socket_receive_buffer_bytes = 262144
+honey_sender_uid = 65534
+
+[firewall]
+queue_max = 512
+batch_max_ips = 16
+batch_interval = 0.25
+batches_per_minute = 60
+max_retry_seconds = 30
+result_queue_max = 1024
+
+[storage]
+wal_soft_limit_bytes = 8388608
+wal_hard_limit_bytes = 33554432
+checkpoint_max_backoff_seconds = 120
+checkpoint_pressure_retry_seconds = 5
+wal_guard_interval_writes = 32
+ghost_ipv6_prefix_len = 64
+ghost_min_score = 40.0
+ghost_min_attempts = 2
+ghost_admission_per_minute = 512
+ghost_restore_max_score = 20.0
+checkpoint_interval_seconds = 15
+size_check_interval_seconds = 5
+stats_flush_seconds = 5
+stats_flush_events = 250
+stats_ip_memory_max = 4096
+
+[mcp]
+# v0.8.0: read-only agent interface. Keep HTTP loopback-only unless an authenticated
+# reverse proxy is placed in front of it. STDIO remains the safest local transport.
+enabled = true
+listen = "127.0.0.1:8765"

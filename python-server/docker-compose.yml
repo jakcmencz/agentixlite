@@ -1,0 +1,63 @@
+services:
+  honey-api:
+    build:
+      context: .
+      dockerfile: honey_api/Dockerfile
+    container_name: agentix-honeyapi
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      AGENTIX_NORMAL_SOCKET: /sockets/events.sock
+      AGENTIX_HONEY_CRITICAL_SOCKET: /sockets/critical.sock
+      AGENTIX_TRUSTED_PROXY_CIDRS: ""
+    command:
+      - uvicorn
+      - app:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --no-access-log
+      - --timeout-keep-alive
+      - "5"
+      - --limit-concurrency
+      - "100"
+      - --limit-max-requests
+      - "10000"
+    user: "65534:65534"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: "0.50"
+    group_add:
+      - "${AGENTIX_GID}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /run:rw,noexec,nosuid,size=8m
+    networks:
+      - honey
+    volumes:
+      # Mount the Honey-only socket directory, not individual socket inodes.
+      # This keeps the endpoints usable across Agentix restarts, while the
+      # host-critical directory remains outside the container namespace.
+      - type: bind
+        source: /run/agentix/honey
+        target: /sockets
+        read_only: true
+        bind:
+          create_host_path: false
+
+
+networks:
+  honey:
+    internal: true

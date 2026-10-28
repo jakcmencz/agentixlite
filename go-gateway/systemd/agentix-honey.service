@@ -1,0 +1,17 @@
+[Unit]
+Description=Agentix Honey API container
+After=docker.service agentix.service
+Requires=docker.service agentix.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/agentix
+EnvironmentFile=-/opt/agentix/.env
+ExecStart=/usr/bin/docker compose up -d honey-api
+ExecStop=/usr/bin/docker compose stop honey-api
+RemainAfterExit=yes
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

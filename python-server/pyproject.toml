@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentix-lite"
+version = "0.8.0"
+description = "Small deterministic defensive Linux host guard with bounded telemetry"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+honey = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30,<1",
+]
+tests = [
+  "pytest>=8,<9",
+  "httpx>=0.27,<1",
+  "PyYAML>=6,<7",
+]
+
+[project.scripts]
+agentix = "agentix.cli:main"
+agentix-cli = "agentix.cli:main"
+agentix-mcp = "mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["agentix*", "mcp*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

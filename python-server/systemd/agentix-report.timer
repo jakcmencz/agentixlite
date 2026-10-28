@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Agentix daily report
+
+[Timer]
+OnCalendar=*-*-* 00:05:00
+Persistent=true
+RandomizedDelaySec=10m
+Unit=agentix-report.service
+
+[Install]
+WantedBy=timers.target

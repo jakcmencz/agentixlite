@@ -44,7 +44,7 @@ go:native-validator:
   script:
     - cd python-server/native
     - go vet ./...
-    - go build ./...
+    - go build -buildvcs=false ./...
 
 # The committed binaries must be byte-identical to a clean build of the
 # committed sources with the pinned toolchain.
@@ -55,9 +55,9 @@ binaries:reproducible:
     CGO_ENABLED: "0"
     GOOS: linux
   script:
-    - (cd go-gateway/mcp && GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o /tmp/agentix-mcp-linux-amd64 .)
-    - (cd python-server/native && GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o /tmp/agentix-native-fastpath .)
-    - (cd python-server/native && GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o /tmp/agentix-native-fastpath-arm64 .)
+    - (cd go-gateway/mcp && GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o /tmp/agentix-mcp-linux-amd64 .)
+    - (cd python-server/native && GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o /tmp/agentix-native-fastpath .)
+    - (cd python-server/native && GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o /tmp/agentix-native-fastpath-arm64 .)
     - sha256sum go-gateway/bin/agentix-mcp-linux-amd64 python-server/native/agentix-native-fastpath python-server/native/agentix-native-fastpath-arm64 /tmp/agentix-*
     - cmp go-gateway/bin/agentix-mcp-linux-amd64 /tmp/agentix-mcp-linux-amd64
     - cmp python-server/native/agentix-native-fastpath /tmp/agentix-native-fastpath

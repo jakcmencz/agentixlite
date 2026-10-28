@@ -26,4 +26,4 @@ mcp-race:
 	cd mcp && go test -race ./...
 
 mcp-build:
-	cd mcp && CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o ../bin/agentix-mcp-linux-amd64 .
+	cd mcp && CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags='-s -w' -o ../bin/agentix-mcp-linux-amd64 .

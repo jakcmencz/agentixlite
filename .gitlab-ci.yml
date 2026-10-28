@@ -1,0 +1,64 @@
+stages:
+  - test
+  - reproducibility
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+.python:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - pip install --quiet "pytest>=8,<9" "httpx>=0.27,<1" "PyYAML>=6,<7" "fastapi>=0.115,<1" "uvicorn>=0.30,<1"
+  script:
+    - cd "$PROJECT_DIR"
+    - python -m compileall -q agentix honey_api tools
+    - bash -n deploy/setup.sh
+    - for f in tools/*.sh; do bash -n "$f"; done
+    - python -m pytest -q -p no:cacheprovider
+
+pytest:go-gateway:
+  extends: .python
+  variables:
+    PROJECT_DIR: go-gateway
+
+pytest:python-server:
+  extends: .python
+  variables:
+    PROJECT_DIR: python-server
+
+go:mcp-gateway:
+  stage: test
+  image: golang:1.23.2
+  script:
+    - cd go-gateway/mcp
+    - test -z "$(gofmt -l .)" || { gofmt -l .; echo "gofmt needed"; exit 1; }
+    - go vet ./...
+    - go test ./...
+    - go test -race ./...
+
+go:native-validator:
+  stage: test
+  image: golang:1.23.2
+  script:
+    - cd python-server/native
+    - go vet ./...
+    - go build ./...
+
+# The committed binaries must be byte-identical to a clean build of the
+# committed sources with the pinned toolchain.
+binaries:reproducible:
+  stage: reproducibility
+  image: golang:1.23.2
+  variables:
+    CGO_ENABLED: "0"
+    GOOS: linux
+  script:
+    - (cd go-gateway/mcp && GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o /tmp/agentix-mcp-linux-amd64 .)
+    - (cd python-server/native && GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o /tmp/agentix-native-fastpath .)
+    - (cd python-server/native && GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o /tmp/agentix-native-fastpath-arm64 .)
+    - sha256sum go-gateway/bin/agentix-mcp-linux-amd64 python-server/native/agentix-native-fastpath python-server/native/agentix-native-fastpath-arm64 /tmp/agentix-*
+    - cmp go-gateway/bin/agentix-mcp-linux-amd64 /tmp/agentix-mcp-linux-amd64
+    - cmp python-server/native/agentix-native-fastpath /tmp/agentix-native-fastpath
+    - cmp python-server/native/agentix-native-fastpath-arm64 /tmp/agentix-native-fastpath-arm64

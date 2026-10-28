@@ -8,6 +8,11 @@
 - `native/agentix-native-fastpath` (x86-64) rebuilt from unchanged source with Go 1.23.2 so it is byte-for-byte reproducible.
 - GitLab CI: pytest, Go vet/test/race, and a byte-for-byte rebuild check of all committed binaries.
 
+### Added
+- `tools/shadow_observe.py` (`sample` / `summarize`): read-only Shadow Mode observation for a real host. Samples runtime status, ingress drops, firewall/checkpoint counters, DB/WAL size, systemd state/restarts/memory/CPU per unit, host memory and loopback MCP health; the summary reports 24 h / 7 d coverage, restart-safe counter deltas, gauge ranges and anomalies.
+- `agentix-observe.service` + `agentix-observe.timer` (every 15 min, unprivileged `agentix` user, writes only `/var/lib/agentix/observe`). Enabled by `deploy/setup.sh` unless `AGENTIX_OBSERVE_ENABLED=false`.
+- `VPS_SHADOW_MODE.md` rewritten for v0.8.0 with a step-by-step quick path; the v0.7.3 runbook is kept as history.
+
 ## v0.8.0 - Agent Network / MCP Gateway
 
 v0.8.0 is a hybrid modernization release. The tested Python security core remains authoritative for detection, reputation, SQLite state, and firewall control. A new Go agent-facing gateway provides a small, read-only MCP surface without moving sensitive payloads out of Agentix.

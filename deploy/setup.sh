@@ -32,7 +32,7 @@ if ! id "$USER" >/dev/null 2>&1; then useradd --system --gid "$GROUP" --home /no
 if getent group systemd-journal >/dev/null; then usermod -a -G systemd-journal "$USER"; fi
 
 install -d -m 0755 "$INSTALL_DIR"
-install -d -m 0750 "$STATE_DIR" "$STATE_DIR/reports"
+install -d -m 0750 "$STATE_DIR" "$STATE_DIR/reports" "$STATE_DIR/observe"
 
 cp -a \
   "$ROOT/agentix" \
@@ -50,7 +50,7 @@ chown -R "$USER":"$GROUP" "$STATE_DIR"
 
 install -D -m 0644 "$ROOT/deploy/agentix.nft" /etc/agentix/agentix.nft
 install -D -m 0644 "$ROOT/systemd/agentix-tmpfiles.conf" /etc/tmpfiles.d/agentix.conf
-for unit in agentix.service agentix-nft.service agentix-honey.service agentix-honeypot-port.service agentix-report.service agentix-report.timer agentix-mcp.service; do
+for unit in agentix.service agentix-nft.service agentix-honey.service agentix-honeypot-port.service agentix-report.service agentix-report.timer agentix-mcp.service agentix-observe.service agentix-observe.timer; do
   install -D -m 0644 "$ROOT/systemd/$unit" "/etc/systemd/system/$unit"
 done
 
@@ -82,6 +82,11 @@ docker compose build honey-api
 systemctl enable --now agentix-honey.service
 systemctl enable --now agentix-report.timer
 
+# Read-only Shadow Mode observation samples (see VPS_SHADOW_MODE.md).
+if [[ "${AGENTIX_OBSERVE_ENABLED:-true}" == "true" ]]; then
+  systemctl enable --now agentix-observe.timer
+fi
+
 cat > /usr/local/bin/agentix <<'EOF'
 #!/bin/sh
 set -eu
@@ -99,4 +104,5 @@ printf 'Health: curl http://127.0.0.1:8080/health\n'
 printf 'MCP (Go gateway, HTTP): curl http://127.0.0.1:8765/health\n'
 printf 'MCP (Go gateway, STDIO): AGENTIX_MCP_TRANSPORT=stdio /opt/agentix/bin/agentix-mcp-linux-amd64\n'
 printf 'MCP (Python, STDIO): sudo agentix --config /opt/agentix/config.toml mcp\n'
+printf 'Observe: sudo -u agentix /opt/agentix/.venv/bin/python /opt/agentix/tools/shadow_observe.py summarize\n'
 printf 'Smoke: /opt/agentix/.venv/bin/python /opt/agentix/tools/smoke.py --config /opt/agentix/config.toml\n'

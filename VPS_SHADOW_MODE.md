@@ -1,7 +1,37 @@
-# v0.7.3 VPS Shadow Mode Runbook
+# VPS Shadow Mode Runbook (v0.8.0)
 
 This runbook is for the first real-host validation of Agentix Lite Sentinel.
 It is intentionally boring: deploy, observe, measure, do not tune detection rules during the first observation window.
+
+> Status: no real-VPS run has been recorded for v0.8.0 yet. All numbers in this repository come from build-host tests and synthetic benchmarks.
+
+## v0.8.0 quick path
+
+1. Dedicated Debian/Ubuntu VPS (see [Host baseline](#host-baseline)). Keep `enforcement_enabled = false` in `config.toml`.
+2. Install: `sudo bash deploy/setup.sh`. This enables `agentix-observe.timer`, which every 15 minutes appends one read-only sample to `/var/lib/agentix/observe/shadow-YYYYMMDD.jsonl`. Skip it with `AGENTIX_OBSERVE_ENABLED=false`.
+3. Verify (see [Verify Shadow Mode](#verify-shadow-mode)) and check both MCP interfaces stay local:
+   ```bash
+   curl -fsS http://127.0.0.1:8765/health          # Go gateway, loopback only
+   sudo ss -ltnp | grep 8765                         # must show 127.0.0.1:8765, never 0.0.0.0
+   sudo agentix --config /opt/agentix/config.toml mcp </dev/null   # Python STDIO server starts and exits on EOF
+   ```
+4. Take a manual sample to confirm the collector works:
+   ```bash
+   sudo -u agentix /opt/agentix/.venv/bin/python /opt/agentix/tools/shadow_observe.py sample --stdout
+   ```
+5. After 24 hours (observation gate) and after 7 days (evidence gate):
+   ```bash
+   sudo -u agentix /opt/agentix/.venv/bin/python /opt/agentix/tools/shadow_observe.py summarize > shadow-summary.json
+   ```
+   `gates.observation_24h_covered` / `gates.evidence_7d_covered` only mean the samples cover the window without gaps over 2 h and enforcement stayed off. Everything listed in `anomalies` (restarts, non-running runtime, shedding, ingress drops, storage pressure, MCP health failures) must be explained before the run counts as evidence.
+6. Review candidate bans by hand against the reverse-proxy/application logs (false positives, CDN/proxy IP mismatch). The tool cannot do this part.
+
+What a sample records: runtime state and counters from `/run/agentix/status.json`, ingress drops, firewall queue/shed/applied, checkpoint counters, DB and WAL file sizes, `systemctl show` (state, restarts, MemoryCurrent, CPU time, RSS of MainPID) for every Agentix unit, host load/MemAvailable, and loopback MCP health latency. It does not open SQLite, call nftables, or change configuration.
+
+Do not enable automatic enforcement merely because the service stayed alive.
+
+## Historical: v0.7.3 runbook
+
 
 ## v0.7.3 preflight checks
 

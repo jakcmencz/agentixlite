@@ -1,11 +1,19 @@
 # Agentix Lite Sentinel changelog
 
+## Unreleased
+
+### Changed
+- The two release trees (`go-gateway/`, `python-server/`) are merged into one tree with a single Python core. `go-gateway/` now contains only the Go MCP gateway source; the gateway binary is in `bin/`, the Python MCP server in `mcp/`, the native validator in `native/`.
+- `deploy/setup.sh` installs both MCP interfaces and the native validator; `agentix-mcp.service` is still loopback-only and can be skipped with `AGENTIX_MCP_ENABLED=false`.
+- `native/agentix-native-fastpath` (x86-64) rebuilt from unchanged source with Go 1.23.2 so it is byte-for-byte reproducible.
+- GitLab CI: pytest, Go vet/test/race, and a byte-for-byte rebuild check of all committed binaries.
+
 ## v0.8.0 - Agent Network / MCP Gateway
 
 v0.8.0 is a hybrid modernization release. The tested Python security core remains authoritative for detection, reputation, SQLite state, and firewall control. A new Go agent-facing gateway provides a small, read-only MCP surface without moving sensitive payloads out of Agentix.
 
 ### Added
-- Go 1.23 MCP gateway in `mcp/` with no third-party runtime dependencies.
+- Go 1.23 MCP gateway in `go-gateway/` with no third-party runtime dependencies.
 - MCP protocol revision `2026-07-28` support for `server/discover`, `tools/list`, and `tools/call`.
 - STDIO transport for local agent clients.
 - Stateless Streamable HTTP endpoint on loopback by default.
@@ -13,6 +21,18 @@ v0.8.0 is a hybrid modernization release. The tested Python security core remain
 - HTTP request size limit and MCP protocol/method header validation.
 - Static Linux amd64 gateway binary in `bin/` for the reference deployment.
 - Dedicated `agentix-mcp.service`, loopback-only and without firewall privileges.
+
+### Added (Python MCP server)
+- Added a local read-only MCP STDIO server.
+- Supports MCP 2026-07-28 `server/discover`, `tools/list` and `tools/call`.
+- Retains a 2025-11-25 `initialize` response for legacy clients.
+- Exposes only `agentix_status`, `agentix_actor` and `agentix_patterns`.
+- MCP cannot enable enforcement, execute shell commands, modify files, call nftables, or mutate Agentix configuration.
+
+### Added (native validator)
+- Added a small Go native event validator for bounded JSON event validation and component benchmarking.
+- Added reproducible x86-64 and ARM64 native builds.
+- Native validator remains outside the authoritative decision/storage/firewall path.
 
 ### Security boundary
 - MCP never exposes raw HTTP request bodies, source code, secrets, raw event payloads, or per-IP actor records.

@@ -1,5 +1,10 @@
 # Agentix Lite Sentinel changelog
 
+## Unreleased
+
+### Added
+- `npm/`: npm package `agentixlite` (0.8.1). `npx agentixlite` runs the bundled `bin/agentix-mcp-linux-amd64` (linux/x64 only) after checking its pinned SHA256; tests run in the CI job `npm:package`.
+
 ## v0.8.1 - Single tree, reproducible binaries, Shadow Mode observation
 
 No change to detection, reputation, SQLite storage or firewall logic. Automatic enforcement remains disabled by default.

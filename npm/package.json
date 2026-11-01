@@ -1,0 +1,32 @@
+{
+  "name": "agentixlite",
+  "version": "0.8.1",
+  "description": "Agentix Lite Sentinel read-only MCP gateway (Go, linux/x64) for local AI agents: host security telemetry, no firewall or shell access.",
+  "license": "Apache-2.0",
+  "homepage": "https://gitlab.com/jakubrojicek11/agentixlite",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/jakubrojicek11/agentixlite.git",
+    "directory": "npm"
+  },
+  "bugs": "https://gitlab.com/jakubrojicek11/agentixlite/-/issues",
+  "keywords": ["mcp", "model-context-protocol", "security", "linux", "agentix"],
+  "bin": {
+    "agentixlite": "bin/agentixlite.js"
+  },
+  "files": [
+    "bin/agentixlite.js",
+    "vendor/agentix-mcp-linux-amd64",
+    "LICENSE",
+    "README.md"
+  ],
+  "os": ["linux"],
+  "cpu": ["x64"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "prepack": "node scripts/prepack.js",
+    "test": "node scripts/prepack.js && node --test test/launcher.test.js"
+  }
+}

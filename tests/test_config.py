@@ -24,7 +24,7 @@ def test_ghost_restore_score_must_stay_below_ban_threshold(tmp_path):
         load_config(p)
 
 
-def test_release_version_is_080():
+def test_release_version_is_081():
     from agentix import __release_date__, __version__
-    assert __version__ == "0.8.0"
+    assert __version__ == "0.8.1"
     assert __release_date__ == "2026-10-03"

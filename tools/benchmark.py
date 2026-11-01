@@ -43,7 +43,7 @@ def make_cfg(db: Path, max_actors: int, enforcement: bool = False) -> Config:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Agentix v0.8.0 bounded core benchmark")
+    ap = argparse.ArgumentParser(description="Agentix v0.8.1 bounded core benchmark")
     ap.add_argument("--actors", type=int, default=100_000)
     ap.add_argument("--events", type=int, default=100_000)
     ap.add_argument("--mode", choices=("health", "patterns"), default="patterns")

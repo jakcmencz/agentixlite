@@ -1,4 +1,4 @@
-# Agentix Lite Sentinel v0.8.0
+# Agentix Lite Sentinel v0.8.1
 
 A deliberately small deterministic defensive Linux host guard with bounded telemetry.
 
@@ -20,9 +20,13 @@ There is **one** Python security core. Both agent interfaces are read-only adapt
 Until v0.8.0 the two interfaces were shipped as two separate trees (`go-gateway/` and `python-server/`), each with its own copy of the core. They were merged into this layout; the core code was identical apart from the `agentix mcp` CLI subcommand, which is kept.
 
 
-## Current release: v0.8.0
+## Current release: v0.8.1
 
-v0.8.0 adds two read-only agent-facing MCP interfaces, a Go gateway and a Python STDIO server (see [v0.8.0: Agent Network Interface](#v080-agent-network-interface)), plus an optional native Go event validator. The Python detection, reputation, storage and nftables core remains the authoritative security path. Automatic enforcement remains disabled by default.
+v0.8.1 is a consolidation release with no change to detection, reputation, storage or firewall logic: the two v0.8.0 release trees are merged into one tree with a single Python core, all committed binaries are byte-for-byte reproducible from source and checked in GitLab CI, and `tools/shadow_observe.py` plus `agentix-observe.timer` collect read-only Shadow Mode measurements on a real host. See [`CHANGELOG.md`](CHANGELOG.md).
+
+## v0.8.0: agent interfaces
+
+v0.8.0 added two read-only agent-facing MCP interfaces, a Go gateway and a Python STDIO server (see [v0.8.0: Agent Network Interface](#v080-agent-network-interface)), plus an optional native Go event validator. The Python detection, reputation, storage and nftables core remains the authoritative security path. Automatic enforcement remains disabled by default.
 
 The target is a real-host Shadow Mode deployment, followed by measured 24-hour and seven-day operation. Passing the local test suite does not by itself certify the target kernel, nftables, Docker Engine, reverse proxy, or Internet traffic behavior.
 
@@ -198,7 +202,7 @@ The result of that run should decide the next functional release.
 
 ## Verification
 
-Release records: [`docs/test-reports/`](docs/test-reports/) (`V0.8.0_TEST_REPORT.txt` and earlier `V0.7.x` records). The v0.8.0 records were produced on the two original release trees before they were merged into this single tree.
+Release records: [`docs/test-reports/`](docs/test-reports/) (`V0.8.1_TEST_REPORT.txt`, `V0.8.0_TEST_REPORT.txt` and earlier `V0.7.x` records). The v0.8.0 records were produced on the two original release trees before they were merged into this single tree.
 
 Local suite (the same commands run in GitLab CI, see `.gitlab-ci.yml`):
 

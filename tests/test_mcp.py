@@ -44,7 +44,7 @@ def test_modern_discover_and_tools_list(tmp_path):
     names = {tool['name'] for tool in out[1]['result']['tools']}
     assert names == {'agentix_status','agentix_actor','agentix_patterns'}
     assert out[1]['result']['resultType'] == 'complete'
-    assert out[1]['_meta']['io.modelcontextprotocol/serverInfo']['version'] == '0.8.0'
+    assert out[1]['_meta']['io.modelcontextprotocol/serverInfo']['version'] == '0.8.1'
 
 
 def test_legacy_initialize_still_works(tmp_path):

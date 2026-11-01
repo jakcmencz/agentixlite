@@ -40,8 +40,9 @@ cp -a \
   "$ROOT/honey_api" \
   "$ROOT/docker-compose.yml" \
   "$ROOT/tools" \
-  "$ROOT/bin" \
   "$ROOT/mcp" \
+  "$ROOT/native" \
+  "$ROOT/bin" \
   "$INSTALL_DIR/"
 chown -R "$USER":"$GROUP" "$STATE_DIR"
 
@@ -70,7 +71,7 @@ systemctl enable --now agentix-nft.service
 systemctl enable --now agentix.service
 systemctl enable --now agentix-honeypot-port.service
 
-# The MCP gateway is loopback-only and read-only. A reverse proxy/auth layer is
+# The Go MCP gateway is loopback-only and read-only. A reverse proxy/auth layer is
 # required before exposing it beyond the host.
 if [[ "${AGENTIX_MCP_ENABLED:-true}" == "true" && -x "$INSTALL_DIR/bin/agentix-mcp-linux-amd64" ]]; then
   systemctl enable --now agentix-mcp.service
@@ -95,6 +96,7 @@ chown -R "$USER":"$GROUP" "$STATE_DIR"
 printf '\nAgentix Lite Sentinel 0.8.0 installed in SHADOW mode.\n'
 printf 'Check: sudo agentix status\n'
 printf 'Health: curl http://127.0.0.1:8080/health\n'
-printf 'MCP: curl http://127.0.0.1:8765/health\n'
-printf 'MCP stdio: /opt/agentix/bin/agentix-mcp-linux-amd64\n'
+printf 'MCP (Go gateway, HTTP): curl http://127.0.0.1:8765/health\n'
+printf 'MCP (Go gateway, STDIO): AGENTIX_MCP_TRANSPORT=stdio /opt/agentix/bin/agentix-mcp-linux-amd64\n'
+printf 'MCP (Python, STDIO): sudo agentix --config /opt/agentix/config.toml mcp\n'
 printf 'Smoke: /opt/agentix/.venv/bin/python /opt/agentix/tools/smoke.py --config /opt/agentix/config.toml\n'

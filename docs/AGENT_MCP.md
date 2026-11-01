@@ -42,4 +42,4 @@ These tools are intentionally read-only. The MCP layer does not call the `ban` o
 
 The purpose is to let an AI agent observe Agentix without granting the model an execution capability over the host.
 
-For remote MCP deployment, do not expose the STDIO process through an ad-hoc HTTP wrapper. A future remote transport should use the current MCP Streamable HTTP transport and its authorization model rather than the deprecated HTTP+SSE transport. citeturn2search0turn1search4
+For remote MCP deployment, do not expose the STDIO process through an ad-hoc HTTP wrapper. A future remote transport should use the current MCP Streamable HTTP transport and its authorization model rather than the deprecated HTTP+SSE transport.

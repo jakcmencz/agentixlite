@@ -6,3 +6,9 @@ tests
 tools
 *.db
 *.sqlite
+bin
+native
+go-gateway
+docs
+mcp
+*.md

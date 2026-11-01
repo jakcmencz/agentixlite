@@ -17,6 +17,14 @@ pytest:
     - for f in tools/*.sh; do bash -n "$f"; done
     - python -m pytest -q -p no:cacheprovider
 
+npm:package:
+  stage: test
+  image: node:22-slim
+  script:
+    - cd npm
+    - npm test
+    - npm pack --dry-run
+
 go:mcp-gateway:
   stage: test
   image: golang:1.23.2

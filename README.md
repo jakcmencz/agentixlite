@@ -12,6 +12,7 @@ There is **one** Python security core. Both agent interfaces are read-only adapt
 | `mcp/` | Python MCP STDIO server (`agentix-mcp`, `agentix mcp`). Tools: `agentix_status`, `agentix_actor`, `agentix_patterns`. |
 | `go-gateway/` | Go MCP gateway source (STDIO + loopback Streamable HTTP). Tools: `agentix_status`, `agentix_health`, `agentix_shadow_summary`. |
 | `bin/agentix-mcp-linux-amd64` | Static build of `go-gateway/`, run by `systemd/agentix-mcp.service` on `127.0.0.1:8765`. |
+| `npm/` | npm package `agentixlite`: Node launcher that runs the committed gateway binary after a SHA256 check (`npx agentixlite`). |
 | `native/` | Optional Go event validator plus x86-64/ARM64 builds. Benchmarks only; outside the decision and firewall path. |
 | `deploy/`, `systemd/`, `tools/` | Installer, systemd units, nftables preflight, smoke/benchmark tools, `tools/shadow_observe.py` for real-host Shadow Mode measurement ([`VPS_SHADOW_MODE.md`](VPS_SHADOW_MODE.md)). |
 | `tests/` | pytest suite for the core and the Python MCP server (`go-gateway/main_test.go` covers the Go gateway). |

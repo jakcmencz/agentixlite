@@ -37,3 +37,8 @@ data/
 .vscode/
 *.swp
 .DS_Store
+
+# npm package build artifacts (copied by npm/scripts/prepack.js)
+npm/vendor/
+npm/LICENSE
+*.tgz

@@ -1,11 +1,14 @@
 # Agentix Lite Sentinel changelog
 
-## Unreleased
+## v0.8.1 - Single tree, reproducible binaries, Shadow Mode observation
+
+No change to detection, reputation, SQLite storage or firewall logic. Automatic enforcement remains disabled by default.
 
 ### Changed
 - The two release trees (`go-gateway/`, `python-server/`) are merged into one tree with a single Python core. `go-gateway/` now contains only the Go MCP gateway source; the gateway binary is in `bin/`, the Python MCP server in `mcp/`, the native validator in `native/`.
 - `deploy/setup.sh` installs both MCP interfaces and the native validator; `agentix-mcp.service` is still loopback-only and can be skipped with `AGENTIX_MCP_ENABLED=false`.
 - `native/agentix-native-fastpath` (x86-64) rebuilt from unchanged source with Go 1.23.2 so it is byte-for-byte reproducible.
+- MCP server versions (`mcp/server.py`, `go-gateway/main.go`) report 0.8.1; `bin/agentix-mcp-linux-amd64` rebuilt accordingly.
 - GitLab CI: pytest, Go vet/test/race, and a byte-for-byte rebuild check of all committed binaries.
 
 ### Added

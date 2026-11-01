@@ -1,11 +1,11 @@
-# VPS Shadow Mode Runbook (v0.8.0)
+# VPS Shadow Mode Runbook (v0.8.1)
 
 This runbook is for the first real-host validation of Agentix Lite Sentinel.
 It is intentionally boring: deploy, observe, measure, do not tune detection rules during the first observation window.
 
-> Status: no real-VPS run has been recorded for v0.8.0 yet. All numbers in this repository come from build-host tests and synthetic benchmarks.
+> Status: no real-VPS run has been recorded for v0.8.1 yet. All numbers in this repository come from build-host tests and synthetic benchmarks.
 
-## v0.8.0 quick path
+## v0.8.1 quick path
 
 1. Dedicated Debian/Ubuntu VPS (see [Host baseline](#host-baseline)). Keep `enforcement_enabled = false` in `config.toml`.
 2. Install: `sudo bash deploy/setup.sh`. This enables `agentix-observe.timer`, which every 15 minutes appends one read-only sample to `/var/lib/agentix/observe/shadow-YYYYMMDD.jsonl`. Skip it with `AGENTIX_OBSERVE_ENABLED=false`.

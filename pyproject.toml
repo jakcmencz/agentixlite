@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentix-lite"
-version = "0.8.0"
+version = "0.8.1"
 description = "Small deterministic defensive Linux host guard with bounded telemetry"
 requires-python = ">=3.12"
 dependencies = []

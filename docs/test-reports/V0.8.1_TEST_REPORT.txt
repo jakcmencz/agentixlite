@@ -1,0 +1,56 @@
+Agentix Lite Sentinel v0.8.1
+Test report
+Release date: 2026-11-01
+
+SCOPE
+-----
+v0.8.1 is a consolidation release. Detection, reputation, SQLite storage and
+firewall logic are unchanged from v0.8.0; automatic enforcement remains
+disabled by default. Changes: one source tree with a single Python core,
+reproducible binaries checked in CI, read-only Shadow Mode observation
+(tools/shadow_observe.py, agentix-observe.timer), version strings 0.8.1.
+
+No real-VPS Shadow Mode run has been recorded for this release. All results
+below come from the build host and GitLab CI.
+
+PYTHON CORE + PYTHON MCP
+------------------------
+pytest (repo root): 110 passed, 1 warning
+compileall agentix honey_api mcp tools: PASS
+deploy/setup.sh bash syntax: PASS
+
+GO MCP GATEWAY (go-gateway/)
+----------------------------
+gofmt: clean
+go vet ./...: PASS
+go test ./...: PASS
+go test -race ./...: PASS
+server/discover reports serverInfo.version 0.8.1
+
+NATIVE VALIDATOR (native/)
+--------------------------
+go vet ./...: PASS
+go build: PASS
+Source unchanged since v0.8.0.
+
+BINARIES
+--------
+Toolchain: Go 1.23.2, CGO_ENABLED=0 GOOS=linux, -trimpath -buildvcs=false -ldflags='-s -w'
+Each binary rebuilds byte-for-byte from source (CI job binaries:reproducible).
+
+bf120523a24ae19f073277081dc7bf0a84fca11dd40041cf5967129dd05428ff  bin/agentix-mcp-linux-amd64 (5365912 bytes)
+f331d48f0d549d6a24c90c4a8efa12590ebb925fd3a9ac6b99efa17d9b2460e0  native/agentix-native-fastpath (1831064 bytes)
+3d012e0f59a0b5c5f50ae56ab65791a580d695f591a89e580ac604e557963d94  native/agentix-native-fastpath-arm64 (1900696 bytes)
+
+Changes against v0.8.0:
+- bin/agentix-mcp-linux-amd64: rebuilt because the embedded server version
+  changed 0.8.0 -> 0.8.1 (v0.8.0: 10c18c1e...).
+- native/agentix-native-fastpath: the v0.8.0 file did not match a clean build
+  of its own source; rebuilt from unchanged source.
+- native/agentix-native-fastpath-arm64: unchanged.
+
+NEXT STEP
+---------
+Install on a dedicated Debian/Ubuntu VPS in Shadow Mode (VPS_SHADOW_MODE.md)
+and collect 24 h and 7 day summaries with tools/shadow_observe.py before
+enabling enforcement or exposing MCP remotely.

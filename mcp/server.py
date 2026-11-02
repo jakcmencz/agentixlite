@@ -15,7 +15,7 @@ from agentix.runtime import read_status, runtime_state
 PROTOCOL_MODERN = "2026-07-28"
 PROTOCOL_LEGACY = "2025-11-25"
 SERVER_NAME = "agentix-lite-sentinel"
-SERVER_VERSION = "0.8.1"
+SERVER_VERSION = "0.8.2"
 
 
 def _response(req_id: Any, result: dict[str, Any], *, modern: bool) -> dict[str, Any]:

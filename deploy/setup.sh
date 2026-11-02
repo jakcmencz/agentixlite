@@ -61,10 +61,7 @@ chmod 0640 "$INSTALL_DIR/.env"
 
 systemd-tmpfiles --create /etc/tmpfiles.d/agentix.conf
 
-if ! nft list table inet agentix >/dev/null 2>&1; then
-  nft -c -f /etc/agentix/agentix.nft
-  nft -f /etc/agentix/agentix.nft
-fi
+bash "$ROOT/tools/nft-reconcile.sh" /etc/agentix/agentix.nft
 
 systemctl daemon-reload
 systemctl enable --now agentix-nft.service
@@ -73,9 +70,19 @@ systemctl enable --now agentix-honeypot-port.service
 
 # The Go MCP gateway is loopback-only and read-only. A reverse proxy/auth layer is
 # required before exposing it beyond the host.
-if [[ "${AGENTIX_MCP_ENABLED:-true}" == "true" && -x "$INSTALL_DIR/bin/agentix-mcp-linux-amd64" ]]; then
-  systemctl enable --now agentix-mcp.service
-fi
+case "${AGENTIX_MCP_ENABLED:-true}" in
+  true)
+    bash "$ROOT/deploy/select-mcp-binary.sh" "$INSTALL_DIR/bin"
+    systemctl enable --now agentix-mcp.service
+    ;;
+  false)
+    systemctl disable --now agentix-mcp.service
+    ;;
+  *)
+    echo "AGENTIX_MCP_ENABLED must be 'true' or 'false'" >&2
+    exit 2
+    ;;
+esac
 
 cd "$INSTALL_DIR"
 docker compose build honey-api
@@ -83,9 +90,7 @@ systemctl enable --now agentix-honey.service
 systemctl enable --now agentix-report.timer
 
 # Read-only Shadow Mode observation samples (see VPS_SHADOW_MODE.md).
-if [[ "${AGENTIX_OBSERVE_ENABLED:-true}" == "true" ]]; then
-  systemctl enable --now agentix-observe.timer
-fi
+bash "$ROOT/deploy/observer-timer.sh"
 
 cat > /usr/local/bin/agentix <<'EOF'
 #!/bin/sh
@@ -98,11 +103,11 @@ chmod 0755 /usr/local/bin/agentix
 chown -R root:root "$INSTALL_DIR"
 chown -R "$USER":"$GROUP" "$STATE_DIR"
 
-printf '\nAgentix Lite Sentinel 0.8.1 installed in SHADOW mode.\n'
+printf '\nAgentix Lite Sentinel 0.8.2 installed in SHADOW mode.\n'
 printf 'Check: sudo agentix status\n'
 printf 'Health: curl http://127.0.0.1:8080/health\n'
 printf 'MCP (Go gateway, HTTP): curl http://127.0.0.1:8765/health\n'
-printf 'MCP (Go gateway, STDIO): AGENTIX_MCP_TRANSPORT=stdio /opt/agentix/bin/agentix-mcp-linux-amd64\n'
+printf 'MCP (Go gateway, STDIO): AGENTIX_MCP_TRANSPORT=stdio /opt/agentix/bin/agentix-mcp\n'
 printf 'MCP (Python, STDIO): sudo agentix --config /opt/agentix/config.toml mcp\n'
 printf 'Observe: sudo -u agentix /opt/agentix/.venv/bin/python /opt/agentix/tools/shadow_observe.py summarize\n'
 printf 'Smoke: /opt/agentix/.venv/bin/python /opt/agentix/tools/smoke.py --config /opt/agentix/config.toml\n'

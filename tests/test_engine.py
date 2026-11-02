@@ -94,3 +94,31 @@ def test_v62_ipv6_ghost_reputation_is_capped_for_new_address(tmp_path):
     finally:
         e.shutdown()
         s.close()
+
+
+def test_runtime_status_writer_records_shadow_enforcement_flag(tmp_path):
+    from unittest.mock import patch
+
+    with patch("agentix.engine.write_status") as writer:
+        s, f, e = make(tmp_path, enforcement=False)
+        try:
+            e.write_runtime_status(force=True)
+            payload = writer.call_args.args[1]
+            assert payload["enforcement_enabled"] is False
+        finally:
+            e.shutdown()
+            s.close()
+
+
+def test_runtime_status_writer_records_enabled_enforcement_flag(tmp_path):
+    from unittest.mock import patch
+
+    with patch("agentix.engine.write_status") as writer:
+        s, f, e = make(tmp_path, enforcement=True)
+        try:
+            e.write_runtime_status(force=True)
+            payload = writer.call_args.args[1]
+            assert payload["enforcement_enabled"] is True
+        finally:
+            e.shutdown()
+            s.close()

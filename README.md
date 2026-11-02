@@ -1,4 +1,4 @@
-# Agentix Lite Sentinel v0.8.1
+# Agentix Lite Sentinel v0.8.2
 
 A deliberately small deterministic defensive Linux host guard with bounded telemetry.
 
@@ -11,7 +11,8 @@ There is **one** Python security core. Both agent interfaces are read-only adapt
 | `agentix/`, `honey_api/`, `config.toml` | Python security core: sensors, detection, reputation, SQLite state, nftables control. The only decision authority. |
 | `mcp/` | Python MCP STDIO server (`agentix-mcp`, `agentix mcp`). Tools: `agentix_status`, `agentix_actor`, `agentix_patterns`. |
 | `go-gateway/` | Go MCP gateway source (STDIO + loopback Streamable HTTP). Tools: `agentix_status`, `agentix_health`, `agentix_shadow_summary`. |
-| `bin/agentix-mcp-linux-amd64` | Static build of `go-gateway/`, run by `systemd/agentix-mcp.service` on `127.0.0.1:8765`. |
+| `bin/agentix-mcp-linux-amd64` | Linux x86-64 Go MCP gateway build, selected by the installer. |
+| `bin/agentix-mcp-linux-arm64` | Linux ARM64 Go MCP gateway build, selected by the installer. |
 | `npm/` | npm package `agentixlite`: Node launcher that runs the committed gateway binary after a SHA256 check (`npx agentixlite`). |
 | `native/` | Optional Go event validator plus x86-64/ARM64 builds. Benchmarks only; outside the decision and firewall path. |
 | `deploy/`, `systemd/`, `tools/` | Installer, systemd units, nftables preflight, smoke/benchmark tools, `tools/shadow_observe.py` for real-host Shadow Mode measurement ([`VPS_SHADOW_MODE.md`](VPS_SHADOW_MODE.md)). |
@@ -21,9 +22,9 @@ There is **one** Python security core. Both agent interfaces are read-only adapt
 Until v0.8.0 the two interfaces were shipped as two separate trees (`go-gateway/` and `python-server/`), each with its own copy of the core. They were merged into this layout; the core code was identical apart from the `agentix mcp` CLI subcommand, which is kept.
 
 
-## Current release: v0.8.1
+## Current release: v0.8.2
 
-v0.8.1 is a consolidation release with no change to detection, reputation, storage or firewall logic: the two v0.8.0 release trees are merged into one tree with a single Python core, all committed binaries are byte-for-byte reproducible from source and checked in GitLab CI, and `tools/shadow_observe.py` plus `agentix-observe.timer` collect read-only Shadow Mode measurements on a real host. See [`CHANGELOG.md`](CHANGELOG.md).
+v0.8.2 hardens deployment and runtime observability while keeping the Python security core authoritative. It adds architecture-aware Linux AMD64 and ARM64 Go MCP binaries, fail-closed nftables reconciliation, explicit MCP enforcement status, and richer Shadow Observer diagnostics. Automatic enforcement remains disabled by default. Local regression tests and reproducible builds pass; real-VPS validation is still outstanding. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## v0.8.0: agent interfaces
 

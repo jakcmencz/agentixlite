@@ -1,6 +1,6 @@
 {
   "name": "agentixlite",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Agentix Lite Sentinel read-only MCP gateway (Go, linux/x64) for local AI agents: host security telemetry, no firewall or shell access.",
   "license": "Apache-2.0",
   "homepage": "https://gitlab.com/jakubrojicek11/agentixlite",

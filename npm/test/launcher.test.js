@@ -11,6 +11,7 @@ const pkgDir = path.join(__dirname, '..');
 const root = path.join(pkgDir, '..');
 const launcher = path.join(pkgDir, 'bin', 'agentixlite.js');
 const pkg = require(path.join(pkgDir, 'package.json'));
+const isLinuxX64 = process.platform === 'linux' && process.arch === 'x64';
 
 test('package version matches pyproject.toml', () => {
   const pyproject = fs.readFileSync(path.join(root, 'pyproject.toml'), 'utf8');
@@ -24,7 +25,9 @@ test('pinned SHA256 matches the committed gateway binary', () => {
   assert.ok(fs.readFileSync(launcher, 'utf8').includes(`'${digest}'`));
 });
 
-test('server/discover over STDIO reports the package version', () => {
+test('server/discover over STDIO reports the package version', {
+  skip: !isLinuxX64,
+}, () => {
   const res = spawnSync(process.execPath, [launcher], {
     input: '{"jsonrpc":"2.0","id":1,"method":"server/discover"}\n',
     encoding: 'utf8',
@@ -34,7 +37,9 @@ test('server/discover over STDIO reports the package version', () => {
   assert.strictEqual(reply.result._meta['io.modelcontextprotocol/serverInfo'].version, pkg.version);
 });
 
-test('refuses to run a modified binary', (t) => {
+test('refuses to run a modified binary', {
+  skip: !isLinuxX64,
+}, (t) => {
   const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'agentixlite-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   fs.mkdirSync(path.join(tmp, 'bin'));

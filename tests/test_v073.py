@@ -145,7 +145,11 @@ def test_nft_service_uses_script_without_shell_quoting_fragility():
     unit = (Path(__file__).resolve().parents[1] / "systemd/agentix-nft.service").read_text(encoding="utf-8")
     script = Path(__file__).resolve().parents[1] / "tools/nft-preflight.sh"
     assert "ExecStart=/bin/sh /opt/agentix/tools/nft-preflight.sh" in unit
-    assert "-c -f" in script.read_text(encoding="utf-8")
+    preflight = script.read_text(encoding="utf-8")
+    helper = (script.parent / "nft-reconcile.sh").read_text(encoding="utf-8")
+
+    assert 'exec /bin/bash "$SCRIPT_DIR/nft-reconcile.sh" /etc/agentix/agentix.nft' in preflight
+    assert '"$NFT" -c -f "$batch"' in helper
 
 
 def test_honeypot_service_uses_shared_config():

@@ -17,7 +17,7 @@ import (
 const (
 	protocolVersion = "2026-07-28"
 	serverName      = "agentix-lite-sentinel"
-	serverVersion   = "0.8.1"
+	serverVersion   = "0.8.2"
 )
 
 type RPCRequest struct {
@@ -56,26 +56,27 @@ type Params struct {
 }
 
 type Status struct {
-	SchemaVersion    int            `json:"schema_version"`
-	AgentixVersion   string         `json:"agentix_version"`
-	PID              int            `json:"pid"`
-	State            string         `json:"state"`
-	StartedAt        float64        `json:"started_at"`
-	UpdatedAt        float64        `json:"updated_at"`
-	EventsProcessed  int64          `json:"events_processed"`
-	LoadHighEvents   int64          `json:"load_high_events"`
-	ProcessingErrors int64          `json:"processing_errors"`
-	StorageShed      int64          `json:"storage_shed"`
-	CandidateBans    int64          `json:"candidate_bans"`
-	Bans             int64          `json:"bans"`
-	FirewallShed     int64          `json:"firewall_shed"`
-	PressureMode     bool           `json:"pressure_mode"`
-	Storage          map[string]any `json:"storage"`
-	Firewall         map[string]any `json:"firewall"`
-	Ingress          map[string]any `json:"ingress"`
-	Queues           map[string]any `json:"queues"`
-	ListenersAlive   bool           `json:"listeners_alive"`
-	ListenerError    any            `json:"listener_error"`
+	SchemaVersion      int            `json:"schema_version"`
+	AgentixVersion     string         `json:"agentix_version"`
+	EnforcementEnabled *bool          `json:"enforcement_enabled"`
+	PID                int            `json:"pid"`
+	State              string         `json:"state"`
+	StartedAt          float64        `json:"started_at"`
+	UpdatedAt          float64        `json:"updated_at"`
+	EventsProcessed    int64          `json:"events_processed"`
+	LoadHighEvents     int64          `json:"load_high_events"`
+	ProcessingErrors   int64          `json:"processing_errors"`
+	StorageShed        int64          `json:"storage_shed"`
+	CandidateBans      int64          `json:"candidate_bans"`
+	Bans               int64          `json:"bans"`
+	FirewallShed       int64          `json:"firewall_shed"`
+	PressureMode       bool           `json:"pressure_mode"`
+	Storage            map[string]any `json:"storage"`
+	Firewall           map[string]any `json:"firewall"`
+	Ingress            map[string]any `json:"ingress"`
+	Queues             map[string]any `json:"queues"`
+	ListenersAlive     bool           `json:"listeners_alive"`
+	ListenerError      any            `json:"listener_error"`
 }
 
 type Server struct {
@@ -324,7 +325,8 @@ func (s *Server) callTool(id any, name string) *RPCResponse {
 	case "agentix_status":
 		return toolJSON(id, map[string]any{
 			"state": st.State, "agentix_version": st.AgentixVersion, "pid": st.PID,
-			"events_processed": st.EventsProcessed, "processing_errors": st.ProcessingErrors,
+			"enforcement_enabled": st.EnforcementEnabled,
+			"events_processed":    st.EventsProcessed, "processing_errors": st.ProcessingErrors,
 			"storage_shed": st.StorageShed, "candidate_bans": st.CandidateBans, "bans": st.Bans,
 			"firewall_shed": st.FirewallShed, "pressure_mode": st.PressureMode,
 			"listeners_alive": st.ListenersAlive, "listener_error": st.ListenerError,
@@ -335,9 +337,18 @@ func (s *Server) callTool(id any, name string) *RPCResponse {
 		fresh := time.Since(time.Unix(0, int64(st.UpdatedAt*1e9))) < 30*time.Second
 		return toolJSON(id, map[string]any{"ok": st.State == "running" && alive && fresh, "state": st.State, "pid_alive": alive, "status_fresh": fresh})
 	case "agentix_shadow_summary":
+		mode := "unknown"
+		if st.EnforcementEnabled != nil {
+			if *st.EnforcementEnabled {
+				mode = "enforcement"
+			} else {
+				mode = "shadow"
+			}
+		}
 		return toolJSON(id, map[string]any{
-			"mode": "shadow", "enforcement_enabled": false,
-			"events_processed": st.EventsProcessed, "candidate_bans": st.CandidateBans,
+			"mode":                mode,
+			"enforcement_enabled": st.EnforcementEnabled,
+			"events_processed":    st.EventsProcessed, "candidate_bans": st.CandidateBans,
 			"bans": st.Bans, "processing_errors": st.ProcessingErrors,
 			"storage_shed": st.StorageShed, "firewall_shed": st.FirewallShed,
 			"pressure_mode": st.PressureMode, "listeners_alive": st.ListenersAlive,

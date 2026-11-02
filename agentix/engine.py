@@ -339,6 +339,7 @@ class AgentixEngine:
         status = {
             "schema_version": 1,
             "agentix_version": __import__("agentix").__version__,
+            "enforcement_enabled": self.cfg.enforcement_enabled,
             "pid": os.getpid(),
             "state": state,
             "started_at": self.started_at,

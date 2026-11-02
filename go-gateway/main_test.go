@@ -21,7 +21,7 @@ func writeFixture(t testingTB) string {
 	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "status.json")
-	payload := `{"schema_version":1,"agentix_version":"0.8.1","pid":` + "1" + `,"state":"running","updated_at":` + fmt.Sprintf("%d", time.Now().Unix()) + `,"events_processed":42,"processing_errors":0,"storage_shed":0,"candidate_bans":3,"bans":0,"firewall_shed":0,"pressure_mode":false,"listeners_alive":true,"queues":{},"ingress":{},"storage":{},"firewall":{}}`
+	payload := `{"schema_version":1,"agentix_version":"0.8.2","pid":` + "1" + `,"state":"running","updated_at":` + fmt.Sprintf("%d", time.Now().Unix()) + `,"events_processed":42,"processing_errors":0,"storage_shed":0,"candidate_bans":3,"bans":0,"firewall_shed":0,"pressure_mode":false,"listeners_alive":true,"queues":{},"ingress":{},"storage":{},"firewall":{}}`
 	if err := os.WriteFile(path, []byte(payload), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -93,5 +93,114 @@ func BenchmarkDispatchShadowSummary(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		_ = s.dispatch(req, false, "")
+	}
+}
+
+func shadowSummaryForEnforcement(
+	t *testing.T,
+	present bool,
+	enabled bool,
+) map[string]any {
+	t.Helper()
+
+	path := writeFixture(t)
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	payload := map[string]any{}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		t.Fatal(err)
+	}
+
+	if present {
+		payload["enforcement_enabled"] = enabled
+	} else {
+		delete(payload, "enforcement_enabled")
+	}
+
+	raw, err = json.Marshal(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	server := &Server{statusPath: path}
+	response := server.callTool(1, "agentix_shadow_summary")
+	if response == nil || response.Error != nil {
+		t.Fatalf("shadow summary failed: %#v", response)
+	}
+
+	envelope, ok := response.Result.(map[string]any)
+	if !ok {
+		t.Fatalf("unexpected tool result: %#v", response.Result)
+	}
+
+	content, ok := envelope["content"].([]any)
+	if !ok || len(content) == 0 {
+		t.Fatalf("missing tool content: %#v", envelope)
+	}
+
+	item, ok := content[0].(map[string]any)
+	if !ok {
+		t.Fatalf("unexpected content item: %#v", content[0])
+	}
+
+	text, ok := item["text"].(string)
+	if !ok {
+		t.Fatalf("missing summary text: %#v", item)
+	}
+
+	summary := map[string]any{}
+	if err := json.Unmarshal([]byte(text), &summary); err != nil {
+		t.Fatal(err)
+	}
+
+	return summary
+}
+
+func TestShadowSummaryReportsActualEnforcementMode(t *testing.T) {
+	cases := []struct {
+		name    string
+		present bool
+		enabled bool
+		mode    string
+	}{
+		{"shadow", true, false, "shadow"},
+		{"enforcement", true, true, "enforcement"},
+		{"unknown", false, false, "unknown"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			result := shadowSummaryForEnforcement(
+				t, tc.present, tc.enabled,
+			)
+
+			if result["mode"] != tc.mode {
+				t.Fatalf(
+					"mode = %v, want %s",
+					result["mode"], tc.mode,
+				)
+			}
+
+			if tc.present {
+				value, ok := result["enforcement_enabled"].(bool)
+				if !ok || value != tc.enabled {
+					t.Fatalf(
+						"enforcement_enabled = %v, want %v",
+						result["enforcement_enabled"], tc.enabled,
+					)
+				}
+			} else if result["enforcement_enabled"] != nil {
+				t.Fatalf(
+					"missing enforcement flag must be null, got %v",
+					result["enforcement_enabled"],
+				)
+			}
+		})
 	}
 }

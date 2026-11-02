@@ -28,6 +28,7 @@ mcp-race:
 
 mcp-build:
 	cd go-gateway && GOARCH=amd64 $(GOBUILD) -o ../bin/agentix-mcp-linux-amd64 .
+	cd go-gateway && GOARCH=arm64 $(GOBUILD) -o ../bin/agentix-mcp-linux-arm64 .
 
 # Native event validator (outside the decision/firewall path)
 native-build:

@@ -11,7 +11,7 @@ WorkingDirectory=/opt/agentix
 Environment=AGENTIX_MCP_TRANSPORT=http
 Environment=AGENTIX_MCP_ADDR=127.0.0.1:8765
 Environment=AGENTIX_STATUS_PATH=/run/agentix/status.json
-ExecStart=/opt/agentix/bin/agentix-mcp-linux-amd64
+ExecStart=/opt/agentix/bin/agentix-mcp
 Restart=on-failure
 RestartSec=2
 NoNewPrivileges=true

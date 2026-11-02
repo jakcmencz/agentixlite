@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const BINARY = path.join(__dirname, '..', 'vendor', 'agentix-mcp-linux-amd64');
-const SHA256 = 'bf120523a24ae19f073277081dc7bf0a84fca11dd40041cf5967129dd05428ff';
+const SHA256 = '8ebd5d2c516b377f31f041e4810655bdf4c5660239aae99fe59655cde2684059';
 
 function fail(message) {
   process.stderr.write(`agentixlite: ${message}\n`);

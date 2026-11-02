@@ -2,8 +2,17 @@
 
 ## Unreleased
 
+## v0.8.2 - Deployment hardening and architecture-aware MCP gateway
+
+### Changed
+- MCP status reports `enforcement_enabled`; legacy runtime status without this field is reported as unknown rather than guessed.
+- Installer and systemd nftables preflight share a fail-closed reconciliation helper. It validates the Agentix sets and chain metadata, rejects unidentified rules, and replaces only the validated Agentix chains while preserving blacklist set contents.
+- Shadow Observer reporting includes clearer systemd inspection failures, restart and resource information, firewall shedding breakdowns, and mixed-version detection.
+- npm package metadata is aligned to 0.8.2 and its launcher integrity pin is updated for the rebuilt AMD64 gateway. The npm package remains Linux x64 only.
+
 ### Added
-- `npm/`: npm package `agentixlite` (0.8.1). `npx agentixlite` runs the bundled `bin/agentix-mcp-linux-amd64` (linux/x64 only) after checking its pinned SHA256; tests run in the CI job `npm:package`.
+- Reproducible Go MCP gateway binaries for Linux AMD64 and ARM64, with architecture-aware installer selection and an architecture-neutral systemd executable path.
+- Explicit observer timer enable/disable helper.
 
 ## v0.8.1 - Single tree, reproducible binaries, Shadow Mode observation
 

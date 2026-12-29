@@ -17,7 +17,7 @@ import (
 const (
 	protocolVersion = "2026-07-28"
 	serverName      = "agentix-lite-sentinel"
-	serverVersion   = "0.8.2"
+	serverVersion   = "0.8.3"
 )
 
 type RPCRequest struct {

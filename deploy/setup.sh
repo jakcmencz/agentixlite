@@ -103,7 +103,7 @@ chmod 0755 /usr/local/bin/agentix
 chown -R root:root "$INSTALL_DIR"
 chown -R "$USER":"$GROUP" "$STATE_DIR"
 
-printf '\nAgentix Lite Sentinel 0.8.2 installed in SHADOW mode.\n'
+printf '\nAgentix Lite Sentinel 0.8.3 installed in SHADOW mode.\n'
 printf 'Check: sudo agentix status\n'
 printf 'Health: curl http://127.0.0.1:8080/health\n'
 printf 'MCP (Go gateway, HTTP): curl http://127.0.0.1:8765/health\n'

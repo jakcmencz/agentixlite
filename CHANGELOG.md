@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.8.3 - Official MCP Registry metadata and release workflow
+
+### Added
+- `server.json` for the official MCP Registry (`io.github.jakcmencz/agentixlite`) and `mcpName` in `npm/package.json`, with a unit test keeping versions and identifiers in sync.
+- `.github/workflows/release.yml` for the GitHub mirror (`github.com/jakcmencz/agentixlite`): waits for the `agentixlite` npm version, creates a GitHub Release, and publishes `server.json` to the official MCP Registry via GitHub OIDC (`mcp-publisher` SHA256-pinned).
+
+### Changed
+- Rebuilt reproducible Linux AMD64 and ARM64 Go MCP gateway binaries for `0.8.3` and updated the npm launcher SHA256 pin.
+
 ## v0.8.2 - Deployment hardening and architecture-aware MCP gateway
 
 ### Changed

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jakcmencz/agentixlite",
+  "title": "Agentix Lite Sentinel",
+  "description": "Read-only Linux host security telemetry MCP gateway for AI agents (no shell or firewall access).",
+  "repository": {
+    "url": "https://github.com/jakcmencz/agentixlite",
+    "source": "github"
+  },
+  "websiteUrl": "https://gitlab.com/jakubrojicek11/agentixlite",
+  "version": "0.8.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "agentixlite",
+      "version": "0.8.3",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "AGENTIX_STATUS_PATH",
+          "description": "Path to the Agentix runtime status JSON file.",
+          "isRequired": false,
+          "default": "/run/agentix/status.json"
+        }
+      ]
+    }
+  ]
+}

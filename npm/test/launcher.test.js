@@ -18,6 +18,17 @@ test('package version matches pyproject.toml', () => {
   assert.strictEqual(pkg.version, pyproject.match(/^version = "([^"]+)"/m)[1]);
 });
 
+test('server.json matches package.json version, name, and mcpName', () => {
+  const server = JSON.parse(fs.readFileSync(path.join(root, 'server.json'), 'utf8'));
+  assert.strictEqual(server.name, pkg.mcpName);
+  assert.strictEqual(server.version, pkg.version);
+  assert.ok(server.description.length <= 100, `description too long (${server.description.length} > 100)`);
+  const npmPkg = server.packages.find((p) => p.registryType === 'npm');
+  assert.ok(npmPkg, 'server.json must declare an npm package');
+  assert.strictEqual(npmPkg.identifier, pkg.name);
+  assert.strictEqual(npmPkg.version, pkg.version);
+});
+
 test('pinned SHA256 matches the committed gateway binary', () => {
   const digest = crypto.createHash('sha256')
     .update(fs.readFileSync(path.join(root, 'bin', 'agentix-mcp-linux-amd64')))

@@ -1,4 +1,4 @@
-# Agentix Lite Sentinel v0.8.2
+# Agentix Lite Sentinel v0.8.3
 
 A deliberately small deterministic defensive Linux host guard with bounded telemetry.
 
@@ -22,7 +22,11 @@ There is **one** Python security core. Both agent interfaces are read-only adapt
 Until v0.8.0 the two interfaces were shipped as two separate trees (`go-gateway/` and `python-server/`), each with its own copy of the core. They were merged into this layout; the core code was identical apart from the `agentix mcp` CLI subcommand, which is kept.
 
 
-## Current release: v0.8.2
+## Current release: v0.8.3
+
+v0.8.3 adds official MCP Registry metadata (`server.json`, `mcpName` in `npm/package.json`) and automated GitHub Release + MCP Registry publishing workflow for the `github.com/jakcmencz/agentixlite` mirror, while keeping the Python security core and read-only MCP surface unchanged. Automatic enforcement remains disabled by default. Local regression tests and reproducible builds pass; real-VPS validation is still outstanding. See [`CHANGELOG.md`](CHANGELOG.md).
+
+## v0.8.2: deployment hardening and architecture-aware MCP gateway
 
 v0.8.2 hardens deployment and runtime observability while keeping the Python security core authoritative. It adds architecture-aware Linux AMD64 and ARM64 Go MCP binaries, fail-closed nftables reconciliation, explicit MCP enforcement status, and richer Shadow Observer diagnostics. Automatic enforcement remains disabled by default. Local regression tests and reproducible builds pass; real-VPS validation is still outstanding. See [`CHANGELOG.md`](CHANGELOG.md).
 

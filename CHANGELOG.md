@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.8.4 - Beginner-friendly npm package guide and troubleshooting
+
+### Changed
+- Rewrote `npm/README.md` (rendered on npmjs.com) into a structured guide covering plain-English basics, Linux VPS Shadow Mode installation, `agentix` group permissions, MCP client setup (Cursor, Claude Desktop, VS Code, Windsurf, Claude Code, loopback HTTP), tool table, and troubleshooting.
+- Rebuilt reproducible Linux AMD64 and ARM64 Go MCP gateway binaries for `0.8.4` and updated the npm launcher SHA256 pin.
+
 ## v0.8.3 - Official MCP Registry metadata and release workflow
 
 ### Added

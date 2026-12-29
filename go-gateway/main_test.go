@@ -21,7 +21,7 @@ func writeFixture(t testingTB) string {
 	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "status.json")
-	payload := `{"schema_version":1,"agentix_version":"0.8.3","pid":` + "1" + `,"state":"running","updated_at":` + fmt.Sprintf("%d", time.Now().Unix()) + `,"events_processed":42,"processing_errors":0,"storage_shed":0,"candidate_bans":3,"bans":0,"firewall_shed":0,"pressure_mode":false,"listeners_alive":true,"queues":{},"ingress":{},"storage":{},"firewall":{}}`
+	payload := `{"schema_version":1,"agentix_version":"0.8.4","pid":` + "1" + `,"state":"running","updated_at":` + fmt.Sprintf("%d", time.Now().Unix()) + `,"events_processed":42,"processing_errors":0,"storage_shed":0,"candidate_bans":3,"bans":0,"firewall_shed":0,"pressure_mode":false,"listeners_alive":true,"queues":{},"ingress":{},"storage":{},"firewall":{}}`
 	if err := os.WriteFile(path, []byte(payload), 0600); err != nil {
 		t.Fatal(err)
 	}

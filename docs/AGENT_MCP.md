@@ -1,6 +1,6 @@
 # Agentix MCP interface
 
-Agentix Lite Sentinel v0.8.3 exposes a **read-only** Model Context Protocol server for local AI agents.
+Agentix Lite Sentinel v0.8.4 exposes a **read-only** Model Context Protocol server for local AI agents.
 
 ## Start
 

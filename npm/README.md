@@ -63,15 +63,11 @@ curl -fsS http://127.0.0.1:8765/health
 
 `agentix status` should report `enforcement: shadow` and `/health` should return `{"ok":true,...}`.
 
-### Allow your local user to read status (for STDIO MCP)
+### Status file permissions (for local STDIO MCP)
 
-`/run/agentix/status.json` is created with `0640` permissions (`agentix:agentix`). If you run your AI client as a normal (non-root) user on the same Linux host, add that user to the `agentix` group:
-
-```bash
-sudo usermod -aG agentix "$USER"
-```
-
-Log out and log back in (or run `newgrp agentix`) for the group membership to take effect.
+`/run/agentix/status.json` is owned by `agentix:agentix` (`0640`). For least-privilege access without granting your desktop user group write access to `/run/agentix`, either:
+- use the loopback HTTP gateway installed by `deploy/setup.sh` (`agentix-mcp.service` on `127.0.0.1:8765`), or
+- set `AGENTIX_STATUS_PATH` to a read-only exported snapshot readable by your MCP client user.
 
 ---
 
@@ -156,7 +152,7 @@ The gateway started fine, but could not read `/run/agentix/status.json`.
    ls -la /run/agentix/status.json
    id
    ```
-   If you are not in the `agentix` group, run `sudo usermod -aG agentix "$USER"` and log in again, or set `AGENTIX_STATUS_PATH` to a readable snapshot path.
+   If your user cannot read `/run/agentix/status.json` (`0640 agentix:agentix`), either query the loopback HTTP gateway (`agentix-mcp.service` on `127.0.0.1:8765`) or set `AGENTIX_STATUS_PATH` to a read-only snapshot path readable by your MCP client user.
 
 ### `only linux/x64 is supported (got ...)`
 This npm package bundles only the static `linux/x64` gateway binary.

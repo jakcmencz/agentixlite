@@ -1,0 +1,53 @@
+name: Agentix clean restart checks and 4h additional hosts
+on:
+  push:
+    branches: [audit/agentix-lifecycle-4h-20261230]
+permissions:
+  contents: read
+jobs:
+  soak:
+    name: ${{ matrix.os }} / ${{ matrix.role }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 275
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, role: lifecycle-core-and-mcp}
+          - {os: windows-11-arm, role: gateway}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Build gateway from the audited source
+        working-directory: go-gateway
+        run: go build -trimpath -buildvcs=false -o ../gateway.exe .
+      - run: python -m pip install psutil
+      - name: Planned restarts with a simulated notification receiver
+        if: runner.os == 'Linux'
+        id: restart
+        continue-on-error: true
+        run: python -u endurance/lifecycle.py
+      - name: Four hours of loopback and STDIO reads
+        run: python -u endurance/observe.py
+      - name: Gateway tests
+        if: always()
+        working-directory: go-gateway
+        run: go test -v ./...
+      - name: Check restart result
+        if: steps.restart.outcome == 'failure'
+        run: exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agentix-${{ matrix.os }}
+          path: reports/
+          retention-days: 10
+

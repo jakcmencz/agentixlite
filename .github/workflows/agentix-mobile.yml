@@ -1,0 +1,63 @@
+name: Agentix 4h mobile MCP readers
+on:
+  push:
+    branches: [audit/agentix-mobile-4h-20261230]
+permissions:
+  contents: read
+jobs:
+  mobile:
+    name: ${{ matrix.device }} / ${{ matrix.api }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, device: pixel_2, api: 29}
+          - {os: ubuntu-24.04, device: pixel_6, api: 33}
+          - {os: ubuntu-24.04, device: pixel_7, api: 35}
+          - {os: macos-15, device: iPhone, api: simulator}
+          - {os: macos-15, device: iPad, api: simulator}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 295
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Native loopback gateway
+        working-directory: go-gateway
+        run: go build -trimpath -buildvcs=false -o ../gateway.exe .
+      - run: python -m pip install psutil
+      - name: Prepare Android client
+        if: runner.os == 'Linux'
+        run: |
+          sudo chown "$(id -un)" /dev/kvm
+          jar=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
+          dex=$(find "$ANDROID_HOME/build-tools" -name d8 | sort -V | tail -1)
+          javac -source 8 -target 8 -classpath "$jar" endurance/Reader.java
+          "$dex" --lib "$jar" --min-api 29 --output reader.jar endurance/Reader.class
+      - name: Android client in emulator and Linux daemon
+        if: runner.os == 'Linux'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.device }}
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          disable-animations: true
+          script: bash endurance/mobile.sh android
+      - name: Apple simulator client and macOS gateway with fixture
+        if: runner.os == 'macOS'
+        run: bash endurance/apple.sh ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-${{ matrix.device }}
+          path: reports/
+          retention-days: 10

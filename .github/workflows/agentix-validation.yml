@@ -1,0 +1,58 @@
+name: Agentix 0.8.4 isolated verification
+on:
+  push:
+    branches: [audit/agentix-baseline-20261230]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Python suite
+        run: |
+          pip install -q 'pytest>=8,<9' 'httpx>=0.27,<1' 'PyYAML>=6,<7' 'fastapi>=0.115,<1' 'uvicorn>=0.30,<1'
+          python -m pytest -q -ra --junitxml=results.xml
+      - name: Linux nftables inside disposable network namespace only
+        if: always()
+        run: |
+          uname -smr
+          if ! command -v nft; then sudo apt-get update -qq && sudo apt-get install -y nftables; fi
+          sudo unshare --net -- sh -ec '
+            test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+            nft -c -f deploy/agentix.nft
+            nft -f deploy/agentix.nft
+            nft list table inet agentix
+          '
+      - name: Race and build checks
+        if: always()
+        run: |
+          (cd go-gateway && go vet ./... && go test -race ./...)
+          (cd native && go vet ./... && go build -buildvcs=false ./...)
+          for arch in amd64 arm64; do
+            (cd go-gateway && CGO_ENABLED=0 GOARCH=$arch go build -trimpath -buildvcs=false -ldflags='-s -w' -o /tmp/gateway .)
+            cmp bin/agentix-mcp-linux-$arch /tmp/gateway
+            suffix=""
+            if [ "$arch" = arm64 ]; then suffix="-arm64"; fi
+            (cd native && CGO_ENABLED=0 GOARCH=$arch go build -trimpath -buildvcs=false -ldflags='-s -w' -o /tmp/validator .)
+            cmp native/agentix-native-fastpath$suffix /tmp/validator
+            echo "$arch gateway and validator match"
+          done
+      - name: npm local package
+        if: always()
+        run: cd npm && npm test && npm pack --dry-run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-results
+          path: results.xml
